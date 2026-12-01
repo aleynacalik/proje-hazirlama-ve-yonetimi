@@ -37,15 +37,9 @@ npm run build
 npm run preview
 ```
 
-## Ekip Veri Toplama Şablonu
+## Ekip Dokümanları ve Veri Şablonu
 
-Diğer disiplinlerdeki grup arkadaşlarının teslim edeceği parametrelerin özet listesi için [docs/ekip-veri-sablonu.md](docs/ekip-veri-sablonu.md) dosyasına bakın.
-
-[EEM alarm akışı, ayarlar ve demo kontrolü](docs/eem-alarm-akisi.md)
-
-[Endüstri maliyet, OEE ve süreç akışı notu](docs/endustri-maliyet-oee.md)
-
-## Kimya katkısı
-
-- [Kimyasal proses, parametreler ve kaynaklar](docs/kimya-proses-notu.md)
-- [Kimya ekip veri şablonu](docs/kimya-ekip-sablonu.md)
+- **Ortak Ekip Veri Şablonu:** [docs/ekip-veri-sablonu.md](docs/ekip-veri-sablonu.md)
+- **Kimya:** [Proses notu, parametreler ve kaynaklar](docs/kimya-proses-notu.md) | [Kimya ekip veri şablonu](docs/kimya-ekip-sablonu.md)
+- **Endüstri Mühendisliği:** [Maliyet, OEE ve süreç akışı notu](docs/endustri-maliyet-oee.md)
+- **Elektrik-Elektronik:** [Alarm akışı, ayarlar ve demo kontrolü](docs/eem-alarm-akisi.md)

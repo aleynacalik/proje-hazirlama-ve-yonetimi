@@ -38,8 +38,9 @@ Bu dosya, 5 disiplin arasındaki veri sözleşmesini tutar. Her ekip üyesi kend
 - **Verim Düşüş Katsayıları (`α_T`, `α_pH`):** `___`
 
 ## 4. Elektrik-Elektronik Mühendisliği Çıktısı
-- **Mantıksal Veri Akışı:** Sensör/Simülatör → Veri Toplama/Filtre → Optimizasyon Motoru → Alarm Mantığı → Mini MES
-- **Yalancı Alarm Engelleme (Ardışık İhlal Sayısı):** `___` ölçüm
-- **Histerezis Bandı:** Sıcaklık `±___ °C`, pH `±___`
-- **Örnekleme Periyodu:** `___ sn`
-- **Otomatik Koruma Kilidi (Interlock) Kuralı:** Kritik eşikte hangi aksiyon devreye girer?
+- **Mantıksal Veri Akışı:** Sanal ölçüm + zaman damgası → Ölçüm doğrulama (`NaN` / `0–14` pH kontrolü) → Eşik ve ardışık ihlal değerlendirme → Histerezis kapanış bandı → Alarm günlüğü & Mini MES
+- **Yalancı Alarm Engelleme (Ardışık İhlal Sayısı):** `3` ölçüm (uyarı için aynı kanalda aynı yönde; yön değişimi, hedef banda dönüş veya geçersiz veri sayacı sıfırlar; kritik eşikte ilk geçerli ihlalde açılır)
+- **Histerezis Bandı (Kapanış):** Sıcaklık `±0,6 °C`, pH `±0,1` (proses alarmı `[hedef alt + histerezis, hedef üst − histerezis]` bandına girince kapanır)
+- **Örnekleme Periyodu:** `1,2 sn` (`1200 ms`; ayarlanabilir alt sınır `500 ms`)
+- **Veri Hatası & Koruma Göstergesi Kuralı:** Sonlu olmayan sıcaklık/pH veya `0–14` dışındaki pH ayrı `VERİ HATASI` açar ve ilk geçerli ölçümde kapanır; paneldeki koruma göstergesi ders demosu için yalnızca ekranda durum gösterir.
+- Ayrıntı: [EEM alarm akışı, ayarlar ve demo kontrolü](eem-alarm-akisi.md)

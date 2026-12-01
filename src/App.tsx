@@ -25,7 +25,7 @@ import type {
 } from './types/process';
 import { exportReadingsToCsv } from './utils/exportData';
 
-const STORAGE_KEY = 'chemflow_mini_mes_config_v1';
+const STORAGE_KEY = 'chemflow_mini_mes_config_v2';
 const VISIBLE_WINDOW = 45;
 const MAX_HISTORY = 300;
 

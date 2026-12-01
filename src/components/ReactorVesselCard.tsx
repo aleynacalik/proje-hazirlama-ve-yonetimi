@@ -55,9 +55,11 @@ export function ReactorVesselCard({ latest, config, isRunning }: ReactorVesselCa
           className={`rounded-[3px] border px-2 py-0.5 font-mono text-[10px] font-semibold ${
             interlockTriggered
               ? 'border-[#C82333] bg-[#C82333] text-white'
-              : isWarning
-                ? 'border-[#E7C68E] bg-[#FDF1DC] text-[#9A5204]'
-                : 'border-[#B8D4C7] bg-[#E6EFEA] text-[#1E5641]'
+              : isCritical
+                ? 'border-[#E8AEB4] bg-[#FBE6E8] text-[#A81C28]'
+                : isWarning
+                  ? 'border-[#E7C68E] bg-[#FDF1DC] text-[#9A5204]'
+                  : 'border-[#B8D4C7] bg-[#E6EFEA] text-[#1E5641]'
           }`}
         >
           {interlockTriggered ? 'KORUMA SİMÜLASYONU' : isCritical ? 'KRİTİK ÖLÇÜM' : isWarning ? 'DENGELEME' : 'STABİL'}

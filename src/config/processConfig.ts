@@ -61,7 +61,7 @@ export const CHEMISTRY_PRESETS: ChemistryConfig[] = [
 ];
 
 export const DEFAULT_PROCESS_CONFIG: ProcessConfig = {
-  chemistry: CHEMISTRY_PRESETS[0],
+  chemistry: CHEMISTRY_PRESETS[2],
   industrial: {
     energyUnitPriceTry: 4.81,
     downtimeCostPerHourTry: 6500,
