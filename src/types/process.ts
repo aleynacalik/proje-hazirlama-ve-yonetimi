@@ -35,12 +35,14 @@ export interface IndustrialConfig {
 }
 
 export interface MathModelConfig {
-  tempEnergyCoeff: number; // kW / °C sapma
-  tempOscillationPenalty: number; // kW / (°C salınım)^2
-  phEnergyCoeff: number; // kW / pH sapma
-  phOscillationPenalty: number; // kW / (pH salınım)^2
-  tempYieldDecay: number; // % verim kaybı / (°C sapma)^2
-  phYieldDecay: number; // % verim kaybı / (pH sapma)^2
+  alphaTemp: number; // (°C)^-2 : sıcaklık salınımı karesel güç katsayısı
+  alphaPh: number; // (pH)^-2 : pH salınımı karesel güç katsayısı
+  alphaInteraction: number; // (°C * pH)^-1 : eşzamanlı sıcaklık-pH etkileşim katsayısı
+  betaTempKw: number; // kW / °C : sıcaklık bant aşımı ceza katsayısı
+  betaPhKw: number; // kW / pH : pH bant aşımı ceza katsayısı
+  gammaTemp: number; // (°C)^-2 : sıcaklık sapması verim düşüş hızı
+  gammaPh: number; // (pH)^-2 : pH sapması verim düşüş hızı
+  deltaOverrunPct: number; // % / birim : hedef bant dışı aşım verim cezası
   anomalyZThreshold: number; // İstatistiksel eşik skoru
 }
 

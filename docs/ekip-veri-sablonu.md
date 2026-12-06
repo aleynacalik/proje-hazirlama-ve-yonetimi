@@ -28,14 +28,21 @@ Bu dosya, 5 disiplin arasındaki veri sözleşmesini tutar. Her ekip üyesi kend
 - Ayrıntı: [Endüstri maliyet ve OEE notu](endustri-maliyet-oee.md)
 
 ## 3. Matematik Ekibi Çıktısı
-- **Enerji Tüketimi İstatistiksel Modeli:**
-  `E(T, pH) = E_base + b1*|T - T_opt| + b2*(ΔT)^2 + b3*|pH - pH_opt| + b4*(ΔpH)^2`
-  - `b1` (Sıcaklık sapma katsayısı): `___`
-  - `b2` (Sıcaklık salınım cezası): `___`
-  - `b3` (pH sapma katsayısı): `___`
-  - `b4` (pH salınım cezası): `___`
-- **Anomali Eşik Değeri (Z-Skoru / Eşik Algoritması):** `___`
-- **Verim Düşüş Katsayıları (`α_T`, `α_pH`):** `___`
+- **Nominal Referans Değerleri:** `T_nom = 30,0 °C` (`[28–32]`, yarı bant `2,0 °C`), `pH_nom = 2,5` (`[2,0–3,0]`, yarı bant `0,5`), `P0 = 42,0 kW`, `Y0 = %80,0`
+- **Enerji Tüketimi Salınım Modeli (`src/math/oscillationImpact.js`):**
+  `P(T, pH) = P0 * (1 + α_T*ΔT^2 + α_pH*ΔpH^2 + α_int*|ΔT|*|ΔpH|) + β_T*a_T + β_pH*a_pH`
+  - `α_T` (`alphaTemp`, sıcaklık karesel güç katsayısı): `0,015 (°C)^-2`
+  - `α_pH` (`alphaPh`, pH karesel güç katsayısı): `0,08 (pH)^-2`
+  - `α_int` (`alphaInteraction`, sıcaklık–pH etkileşim katsayısı): `0,01 (°C·pH)^-1`
+  - `β_T` (`betaTempKw`, sıcaklık bant aşımı ceza katsayısı): `1,5 kW/°C`
+  - `β_pH` (`betaPhKw`, pH bant aşımı ceza katsayısı): `3,0 kW/pH`
+- **Biyolojik Verim Modeli:**
+  `Y(T, pH) = clamp(Y0 * exp(-(γ_T*ΔT^2 + γ_pH*ΔpH^2)) - δ*(a_T + a_pH), 0, 100)`
+  - `γ_T` (`gammaTemp`, sıcaklık verim düşüş hızı): `0,02 (°C)^-2`
+  - `γ_pH` (`gammaPh`, pH verim düşüş hızı): `0,18 (pH)^-2`
+  - `δ` (`deltaOverrunPct`, hedef bant dışı aşım verim cezası): `2,0 %/birim`
+- **Anomali Eşik Değeri (Z-Skoru / Eşik Algoritması):** `2,2`
+- Ayrıntı: [Matematik salınım, enerji ve verim modeli](matematik-salinim-modeli.md)
 
 ## 4. Elektrik-Elektronik Mühendisliği Çıktısı
 - **Mantıksal Veri Akışı:** Sanal ölçüm + zaman damgası → Ölçüm doğrulama (`NaN` / `0–14` pH kontrolü) → Eşik ve ardışık ihlal değerlendirme → Histerezis kapanış bandı → Alarm günlüğü & Mini MES

@@ -157,7 +157,7 @@ export function ArchitectureFlowView({ latest, tracker, config }: ArchitectureFl
                 code: 'OP-40',
                 title: 'Kalite Kontrol & Parti Çıkışı',
                 desc: `Reaksiyon verimi: %${latest.yieldPct.toFixed(1)} • Anlık OEE: %${latest.oeePct.toFixed(1)}`,
-                status: latest.yieldPct >= 90 ? 'ONAYLI' : 'SAPMA',
+                status: latest.yieldPct >= config.chemistry.baseYieldPct * 0.9 ? 'ONAYLI' : 'SAPMA',
               },
             ].map((node) => (
               <div

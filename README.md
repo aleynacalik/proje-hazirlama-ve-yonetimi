@@ -10,7 +10,7 @@
 | :--- | :--- | :--- |
 | **Kimya** | Reaksiyon seçimi, ideal/kritik Sıcaklık & pH bantları, teorik verim | `src/config/processConfig.ts` |
 | **Endüstri Mühendisliği** | Enerji birim maliyeti, duruş maliyeti, OEE ve süreç akışı | `src/engine/processModel.ts`, `src/components/AnalyticsView.tsx` |
-| **Matematik** | Sıcaklık/pH salınımlarının enerji ve verime etkisi, Z-anomali skoru | `src/engine/processModel.ts` |
+| **Matematik** | Sıcaklık/pH salınımlarının enerji ve verime etkisi, Z-anomali skoru | `src/math/oscillationImpact.js`, `src/engine/processModel.ts` |
 | **Elektrik-Elektronik** | Mantıksal veri akış şeması, ardışık ihlal (debounce) ve histerezis alarm mantığı | `src/engine/alarmEngine.ts`, `src/components/ArchitectureFlowView.tsx` |
 | **Bilgisayar Mühendisliği** | Canlı SCADA/MES web paneli, grafikler, senaryo simülatörü, CSV/JSON dışa aktarım | `src/components/*`, `src/App.tsx` |
 
@@ -42,4 +42,5 @@ npm run preview
 - **Ortak Ekip Veri Şablonu:** [docs/ekip-veri-sablonu.md](docs/ekip-veri-sablonu.md)
 - **Kimya:** [Proses notu, parametreler ve kaynaklar](docs/kimya-proses-notu.md) | [Kimya ekip veri şablonu](docs/kimya-ekip-sablonu.md)
 - **Endüstri Mühendisliği:** [Maliyet, OEE ve süreç akışı notu](docs/endustri-maliyet-oee.md)
+- **Matematik:** [Salınım kaynaklı enerji ve verim modeli](docs/matematik-salinim-modeli.md)
 - **Elektrik-Elektronik:** [Alarm akışı, ayarlar ve demo kontrolü](docs/eem-alarm-akisi.md)

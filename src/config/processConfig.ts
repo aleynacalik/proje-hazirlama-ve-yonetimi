@@ -1,3 +1,4 @@
+import { OSCILLATION_CONFIG } from '../math/oscillationImpact';
 import type { ChemistryConfig, ProcessConfig } from '../types/process';
 
 export const CHEMISTRY_PRESETS: ChemistryConfig[] = [
@@ -70,12 +71,7 @@ export const DEFAULT_PROCESS_CONFIG: ProcessConfig = {
     baseEnergyKw: 42.0,
   },
   mathModel: {
-    tempEnergyCoeff: 1.45,
-    tempOscillationPenalty: 1.85,
-    phEnergyCoeff: 4.2,
-    phOscillationPenalty: 6.5,
-    tempYieldDecay: 0.22,
-    phYieldDecay: 4.8,
+    ...OSCILLATION_CONFIG.coefficients,
     anomalyZThreshold: 2.2,
   },
   electrical: {
@@ -125,10 +121,15 @@ export const SCENARIO_META: Record<
 
 export function isValidAlarmConfig(config: ProcessConfig): boolean {
   const { chemistry: c, electrical: e, mathModel: m } = config;
+  if (!c || !e || !m) return false;
   return [
     c.tempCriticalLow, c.tempMin, c.tempOptimal, c.tempMax, c.tempCriticalHigh,
     c.phCriticalLow, c.phMin, c.phOptimal, c.phMax, c.phCriticalHigh,
-    e.hysteresisTemp, e.hysteresisPh, m.anomalyZThreshold,
+    e.hysteresisTemp, e.hysteresisPh,
+    m.alphaTemp, m.alphaPh, m.alphaInteraction,
+    m.betaTempKw, m.betaPhKw,
+    m.gammaTemp, m.gammaPh, m.deltaOverrunPct,
+    m.anomalyZThreshold,
   ].every(Number.isFinite)
     && c.tempCriticalLow < c.tempMin && c.tempMin <= c.tempOptimal
     && c.tempOptimal <= c.tempMax && c.tempMin < c.tempMax && c.tempMax < c.tempCriticalHigh
@@ -139,5 +140,8 @@ export function isValidAlarmConfig(config: ProcessConfig): boolean {
     && Number.isInteger(e.consecutiveBreachLimit) && e.consecutiveBreachLimit >= 1
     && Number.isInteger(e.samplingIntervalMs) && e.samplingIntervalMs >= 500
     && e.samplingIntervalMs <= 2147483647
+    && m.alphaTemp >= 0 && m.alphaPh >= 0 && m.alphaInteraction >= 0
+    && m.betaTempKw >= 0 && m.betaPhKw >= 0
+    && m.gammaTemp >= 0 && m.gammaPh >= 0 && m.deltaOverrunPct >= 0
     && m.anomalyZThreshold > 0;
 }

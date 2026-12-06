@@ -194,7 +194,7 @@ export function AnalyticsView({ readings, stats, config }: AnalyticsViewProps) {
           AKTİF MATEMATİKSEL FORMÜLLER
         </span>
         <h3 className="mt-0.5 text-sm font-semibold text-[#181816]">
-          İstatistiksel Enerji ve Verim Denklemleri
+          Salınım Kaynaklı Enerji ve Verim Etkisi Denklemleri
         </h3>
         <div className="mt-3 grid grid-cols-1 gap-3 lg:grid-cols-2">
           <div className="rounded-[4px] border border-[#DFDDD4] bg-white p-3.5">
@@ -202,24 +202,24 @@ export function AnalyticsView({ readings, stats, config }: AnalyticsViewProps) {
               01 / Enerji Tüketim Modeli (kW)
             </p>
             <p className="mt-2 font-mono text-xs leading-relaxed text-[#181816]">
-              E(T, pH) = {industrial.baseEnergyKw} + {mathModel.tempEnergyCoeff}·|T − T_opt| +{' '}
-              {mathModel.tempOscillationPenalty}·(ΔT)² + {mathModel.phEnergyCoeff}·|pH − pH_opt| +{' '}
-              {mathModel.phOscillationPenalty}·(ΔpH)²
+              P(T, pH) = {industrial.baseEnergyKw} · (1 + {mathModel.alphaTemp}·ΔT² +{' '}
+              {mathModel.alphaPh}·ΔpH² + {mathModel.alphaInteraction}·|ΔT|·|ΔpH|) +{' '}
+              {mathModel.betaTempKw}·a_T + {mathModel.betaPhKw}·a_pH
             </p>
             <p className="mt-2 text-[11px] text-[#64625A]">
-              Bağımsız değişkenler: sıcaklık sapması, ardışık sıcaklık salınımı (ΔT), pH sapması ve pH salınımı (ΔpH).
+              ΔT = T − {config.chemistry.tempOptimal}°C, ΔpH = pH − {config.chemistry.phOptimal}; a_T ve a_pH hedef bant dışı aşım miktarlarıdır.
             </p>
           </div>
           <div className="rounded-[4px] border border-[#DFDDD4] bg-white p-3.5">
             <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#1E5641]">
-              02 / Teorik Reaksiyon Verimi (%)
+              02 / Biyolojik Verim Modeli (%)
             </p>
             <p className="mt-2 font-mono text-xs leading-relaxed text-[#181816]">
-              Y(T, pH) = {config.chemistry.baseYieldPct} − {mathModel.tempYieldDecay}·(T − T_opt)² −{' '}
-              {mathModel.phYieldDecay}·(pH − pH_opt)²
+              Y(T, pH) = clamp({config.chemistry.baseYieldPct} · exp(−({mathModel.gammaTemp}·ΔT² +{' '}
+              {mathModel.gammaPh}·ΔpH²)) − {mathModel.deltaOverrunPct}·(a_T + a_pH), 0, 100)
             </p>
             <p className="mt-2 text-[11px] text-[#64625A]">
-              Matematik ekibinin kesinleştirdiği katsayılar &quot;Parametreler&quot; sekmesinden anında girilebilir.
+              Üstel biyolojik tutunma ve hedef bant aşım cezası katsayıları &quot;Parametreler&quot; sekmesinden düzenlenebilir.
             </p>
           </div>
         </div>

@@ -1,3 +1,4 @@
+import { calculateEnergyAndYieldImpact } from '../math/oscillationImpact';
 import type {
   ManualOverrides,
   ProcessConfig,
@@ -71,33 +72,51 @@ export function evaluateProcessReading(
   const tempDelta = prevReading ? Math.abs(temperature - prevReading.temperature) : 0;
   const phDelta = prevReading ? Math.abs(ph - prevReading.ph) : 0;
 
-  // İstatistiksel Enerji Tüketim Modeli:
-  // E = E_base + b1*|T - T_opt| + b2*(dT)^2 + b3*|pH - pH_opt| + b4*(dpH)^2
-  const energyKw =
-    industrial.baseEnergyKw +
-    mathModel.tempEnergyCoeff * tempDev +
-    mathModel.tempOscillationPenalty * tempDelta * tempDelta +
-    mathModel.phEnergyCoeff * phDev +
-    mathModel.phOscillationPenalty * phDelta * phDelta;
+  // Matematiksel Salınım - Enerji ve Verim Etkisi Modeli (src/math/oscillationImpact.js)
+  const tempHalfBandC = Math.max(0.1, (chemistry.tempMax - chemistry.tempMin) / 2);
+  const phHalfBand = Math.max(0.05, (chemistry.phMax - chemistry.phMin) / 2);
 
-  // Karşılaştırma referansı (optimize edilmemiş klasik proses tahmini %14 daha dalgalı)
+  const impact = calculateEnergyAndYieldImpact({
+    tempC: temperature,
+    ph,
+    basePowerKw: industrial.baseEnergyKw,
+    nominalYieldPct: chemistry.baseYieldPct,
+    cfg: {
+      nominalTempC: chemistry.tempOptimal,
+      tempHalfBandC,
+      nominalPh: chemistry.phOptimal,
+      phHalfBand,
+      basePowerKw: industrial.baseEnergyKw,
+      nominalYieldPct: chemistry.baseYieldPct,
+      coefficients: {
+        alphaTemp: mathModel.alphaTemp,
+        alphaPh: mathModel.alphaPh,
+        alphaInteraction: mathModel.alphaInteraction,
+        betaTempKw: mathModel.betaTempKw,
+        betaPhKw: mathModel.betaPhKw,
+        gammaTemp: mathModel.gammaTemp,
+        gammaPh: mathModel.gammaPh,
+        deltaOverrunPct: mathModel.deltaOverrunPct,
+      },
+    },
+  });
+
+  const energyKw = impact.powerKw;
+
+  // Karşılaştırma referansı (optimize edilmemiş klasik proses tahmini %16 daha yüksek güç)
   const baselineEnergyKw = industrial.baseEnergyKw * 1.16;
 
-  // Teorik Reaksiyon Verimi (Kuadratik yanıt yüzeyi yaklaşımı)
-  const yieldPenalty =
-    mathModel.tempYieldDecay * tempDev * tempDev +
-    mathModel.phYieldDecay * phDev * phDev;
-  const yieldPct = clamp(chemistry.baseYieldPct - yieldPenalty, 42, 99.5);
+  const yieldPct = impact.yieldPct;
 
   const tempStatus = classifyTemperature(temperature, config);
   const phStatus = classifyPh(ph, config);
   const overallStatus = combineSeverity(tempStatus, phStatus);
 
   // Kompozit istatistiksel anomali skoru (Z-skoru benzeri normalize sapma indeksi)
-  const tempHalfBand = Math.max(1, (chemistry.tempMax - chemistry.tempMin) / 2);
-  const phHalfBand = Math.max(0.2, (chemistry.phMax - chemistry.phMin) / 2);
-  const normalizedTempZ = tempDev / (tempHalfBand * 0.55) + tempDelta * 0.35;
-  const normalizedPhZ = phDev / (phHalfBand * 0.55) + phDelta * 1.4;
+  const anomalyTempHalfBand = Math.max(1, tempHalfBandC);
+  const anomalyPhHalfBand = Math.max(0.2, phHalfBand);
+  const normalizedTempZ = tempDev / (anomalyTempHalfBand * 0.55) + tempDelta * 0.35;
+  const normalizedPhZ = phDev / (anomalyPhHalfBand * 0.55) + phDelta * 1.4;
   const anomalyScore = Math.sqrt(
     (normalizedTempZ * normalizedTempZ + normalizedPhZ * normalizedPhZ) / 2
   );

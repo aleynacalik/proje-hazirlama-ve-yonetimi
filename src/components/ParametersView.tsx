@@ -85,7 +85,7 @@ export function ParametersView({ config: appliedConfig, onChange }: ParametersVi
         <p role="alert" className="text-sm text-[#A81C28]">
           Eşikler sayısal ve sıralı olmalı, optimum hedef bantta ve pH 0–14 aralığında kalmalı.
           Histerezis sıfır veya pozitif ve bant genişliğinin yarısından küçük olmalı.
-          Ardışık ölçüm sayısı en az 1, örnekleme en az 500 ms ve anomali eşiği pozitif olmalı.
+          Ardışık ölçüm sayısı en az 1, örnekleme en az 500 ms, matematik katsayıları negatif olmayan sayısal değer ve anomali eşiği pozitif olmalı.
         </p>
       )}
 
@@ -320,40 +320,98 @@ export function ParametersView({ config: appliedConfig, onChange }: ParametersVi
             <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#6E3B1E]">
               03 / MATEMATİK
             </span>
-            <h4 className="text-sm font-semibold text-[#181816]">İstatistiksel Model Katsayıları</h4>
+            <h4 className="text-sm font-semibold text-[#181816]">Salınım Enerji &amp; Verim Katsayıları</h4>
           </div>
           <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label className="text-[11px] text-[#64625A]">Sıcaklık Sapma Katsayısı (kW/°C)</label>
+              <label className="text-[11px] text-[#64625A]">α_T — Sıcaklık Güç Katsayısı (1/°C²)</label>
               <input
                 type="number"
-                step="0.05"
-                value={config.mathModel.tempEnergyCoeff}
-                onChange={(e) => updateMath('tempEnergyCoeff', Number(e.target.value))}
+                step="0.005"
+                min={0}
+                value={Number.isNaN(config.mathModel.alphaTemp) ? "" : config.mathModel.alphaTemp}
+                onChange={(e) => updateMath('alphaTemp', e.currentTarget.valueAsNumber)}
                 className={inputClass}
               />
             </div>
             <div>
-              <label className="text-[11px] text-[#64625A]">Sıcaklık Salınım Cezası (kW/°C²)</label>
+              <label className="text-[11px] text-[#64625A]">α_pH — pH Güç Katsayısı (1/pH²)</label>
               <input
                 type="number"
-                step="0.05"
-                value={config.mathModel.tempOscillationPenalty}
-                onChange={(e) => updateMath('tempOscillationPenalty', Number(e.target.value))}
+                step="0.01"
+                min={0}
+                value={Number.isNaN(config.mathModel.alphaPh) ? "" : config.mathModel.alphaPh}
+                onChange={(e) => updateMath('alphaPh', e.currentTarget.valueAsNumber)}
                 className={inputClass}
               />
             </div>
             <div>
-              <label className="text-[11px] text-[#64625A]">pH Sapma Katsayısı (kW/pH)</label>
+              <label className="text-[11px] text-[#64625A]">α_int — Sıcaklık–pH Etkileşim (1/°C·pH)</label>
+              <input
+                type="number"
+                step="0.005"
+                min={0}
+                value={Number.isNaN(config.mathModel.alphaInteraction) ? "" : config.mathModel.alphaInteraction}
+                onChange={(e) => updateMath('alphaInteraction', e.currentTarget.valueAsNumber)}
+                className={inputClass}
+              />
+            </div>
+            <div>
+              <label className="text-[11px] text-[#64625A]">β_T — Sıcaklık Bant Aşımı Cezası (kW/°C)</label>
               <input
                 type="number"
                 step="0.1"
-                value={config.mathModel.phEnergyCoeff}
-                onChange={(e) => updateMath('phEnergyCoeff', Number(e.target.value))}
+                min={0}
+                value={Number.isNaN(config.mathModel.betaTempKw) ? "" : config.mathModel.betaTempKw}
+                onChange={(e) => updateMath('betaTempKw', e.currentTarget.valueAsNumber)}
                 className={inputClass}
               />
             </div>
             <div>
+              <label className="text-[11px] text-[#64625A]">β_pH — pH Bant Aşımı Cezası (kW/pH)</label>
+              <input
+                type="number"
+                step="0.1"
+                min={0}
+                value={Number.isNaN(config.mathModel.betaPhKw) ? "" : config.mathModel.betaPhKw}
+                onChange={(e) => updateMath('betaPhKw', e.currentTarget.valueAsNumber)}
+                className={inputClass}
+              />
+            </div>
+            <div>
+              <label className="text-[11px] text-[#64625A]">γ_T — Sıcaklık Verim Düşüş Hızı (1/°C²)</label>
+              <input
+                type="number"
+                step="0.005"
+                min={0}
+                value={Number.isNaN(config.mathModel.gammaTemp) ? "" : config.mathModel.gammaTemp}
+                onChange={(e) => updateMath('gammaTemp', e.currentTarget.valueAsNumber)}
+                className={inputClass}
+              />
+            </div>
+            <div>
+              <label className="text-[11px] text-[#64625A]">γ_pH — pH Verim Düşüş Hızı (1/pH²)</label>
+              <input
+                type="number"
+                step="0.01"
+                min={0}
+                value={Number.isNaN(config.mathModel.gammaPh) ? "" : config.mathModel.gammaPh}
+                onChange={(e) => updateMath('gammaPh', e.currentTarget.valueAsNumber)}
+                className={inputClass}
+              />
+            </div>
+            <div>
+              <label className="text-[11px] text-[#64625A]">δ — Bant Aşımı Verim Cezası (%/birim)</label>
+              <input
+                type="number"
+                step="0.1"
+                min={0}
+                value={Number.isNaN(config.mathModel.deltaOverrunPct) ? "" : config.mathModel.deltaOverrunPct}
+                onChange={(e) => updateMath('deltaOverrunPct', e.currentTarget.valueAsNumber)}
+                className={inputClass}
+              />
+            </div>
+            <div className="sm:col-span-2">
               <label className="text-[11px] text-[#64625A]">Anomali Uyarı Eşiği (Z-Skoru)</label>
               <input
                 type="number"
