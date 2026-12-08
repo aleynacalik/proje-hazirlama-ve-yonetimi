@@ -139,6 +139,7 @@ interface TopBarProps {
   onToggleRun: () => void;
   onReset: () => void;
   onExportCsv: () => void;
+  onOpenAlarms: () => void;
   unackedAlarmCount: number;
   lastTimestamp: string;
   sampleCount: number;
@@ -169,6 +170,7 @@ export function TopBar({
   onToggleRun,
   onReset,
   onExportCsv,
+  onOpenAlarms,
   unackedAlarmCount,
   lastTimestamp,
   sampleCount,
@@ -227,10 +229,15 @@ export function TopBar({
           </button>
 
           {unackedAlarmCount > 0 && (
-            <div className="flex items-center gap-1.5 rounded-[4px] border border-[#E8AEB4] bg-[#FBE6E8] px-2.5 py-1.5 font-mono text-xs font-semibold text-[#A81C28]">
+            <button
+              type="button"
+              onClick={onOpenAlarms}
+              title="Canlı İzleme ve Alarm Günlüğüne Git"
+              className="flex items-center gap-1.5 rounded-[4px] border border-[#E8AEB4] bg-[#FBE6E8] px-2.5 py-1.5 font-mono text-xs font-semibold text-[#A81C28] transition hover:border-[#C82333] hover:bg-[#F7D7DA]"
+            >
               <Bell className="h-3.5 w-3.5" />
               <span>{unackedAlarmCount} Alarm</span>
-            </div>
+            </button>
           )}
         </div>
       </div>

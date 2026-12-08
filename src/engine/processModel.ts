@@ -300,7 +300,8 @@ export function computeSummaryStats(
 
   const downtimeSeconds = criticalCount * 60; // Kritik örnek başına 1 dk simüle duruş
   const downtimeCostTry = (downtimeSeconds / 3600) * config.industrial.downtimeCostPerHourTry;
-  const estimatedSavingsPct = ((avgBaselineKw - avgEnergyKw) / avgBaselineKw) * 100;
+  const estimatedSavingsPct =
+    avgBaselineKw > 0 ? ((avgBaselineKw - avgEnergyKw) / avgBaselineKw) * 100 : 0;
 
   return {
     avgTemp: round(avgTemp, 2),

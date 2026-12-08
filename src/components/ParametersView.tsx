@@ -12,6 +12,7 @@ interface ParametersViewProps {
 export function ParametersView({ config: appliedConfig, onChange }: ParametersViewProps) {
   const [config, setDraft] = useState(appliedConfig);
   const valid = isValidAlarmConfig(config);
+  const hasUnsavedChanges = JSON.stringify(config) !== JSON.stringify(appliedConfig);
   const updateChemistry = <K extends keyof ProcessConfig['chemistry']>(
     key: K,
     value: ProcessConfig['chemistry'][K]
@@ -59,9 +60,16 @@ export function ParametersView({ config: appliedConfig, onChange }: ParametersVi
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <button type="button" onClick={() => onChange(config)}
-            disabled={!valid || config === appliedConfig}
-            className="rounded border border-[#181816] px-3 py-1.5 text-xs disabled:opacity-50">
+          <button
+            type="button"
+            onClick={() => onChange(config)}
+            disabled={!valid || !hasUnsavedChanges}
+            className={`rounded-[4px] border px-3 py-1.5 text-xs font-medium transition ${
+              valid && hasUnsavedChanges
+                ? 'border-[#1E5641] bg-[#1E5641] text-white hover:bg-[#184534]'
+                : 'border-[#CCC9BE] bg-white text-[#78756C] disabled:opacity-55'
+            }`}
+          >
             Uygula
           </button>
           <button
@@ -82,10 +90,17 @@ export function ParametersView({ config: appliedConfig, onChange }: ParametersVi
       </div>
 
       {!valid && (
-        <p role="alert" className="text-sm text-[#A81C28]">
-          Eşikler sayısal ve sıralı olmalı, optimum hedef bantta ve pH 0–14 aralığında kalmalı.
+        <p role="alert" className="rounded-[4px] border border-[#E8AEB4] bg-[#FBE6E8] px-3.5 py-2.5 text-xs text-[#A81C28]">
+          Eşikler sayısal ve sıralı olmalı, optimum hedef bantta, pH 0–14 aralığında, baz verim ve hedef OEE 0–100 arasında kalmalı.
+          Taban güç ve parti çıktısı pozitif, maliyetler sıfır veya pozitif olmalı.
           Histerezis sıfır veya pozitif ve bant genişliğinin yarısından küçük olmalı.
           Ardışık ölçüm sayısı en az 1, örnekleme en az 500 ms, matematik katsayıları negatif olmayan sayısal değer ve anomali eşiği pozitif olmalı.
+        </p>
+      )}
+
+      {valid && hasUnsavedChanges && (
+        <p role="status" className="rounded-[4px] border border-[#B8D4C7] bg-[#E6EFEA] px-3.5 py-2 text-xs text-[#1E5641]">
+          Kaydedilmemiş taslak değişiklikleri var. Yeni ayarları canlı simülasyona aktarmak için <strong>Uygula</strong> düğmesine basın.
         </p>
       )}
 
@@ -244,8 +259,10 @@ export function ParametersView({ config: appliedConfig, onChange }: ParametersVi
               <input
                 type="number"
                 step="0.5"
-                value={config.chemistry.baseYieldPct}
-                onChange={(e) => updateChemistry('baseYieldPct', Number(e.target.value))}
+                min={1}
+                max={100}
+                value={Number.isNaN(config.chemistry.baseYieldPct) ? '' : config.chemistry.baseYieldPct}
+                onChange={(e) => updateChemistry('baseYieldPct', e.currentTarget.valueAsNumber)}
                 className={inputClass}
               />
             </div>
@@ -266,8 +283,9 @@ export function ParametersView({ config: appliedConfig, onChange }: ParametersVi
               <input
                 type="number"
                 step="0.05"
-                value={config.industrial.energyUnitPriceTry}
-                onChange={(e) => updateIndustrial('energyUnitPriceTry', Number(e.target.value))}
+                min={0}
+                value={Number.isNaN(config.industrial.energyUnitPriceTry) ? '' : config.industrial.energyUnitPriceTry}
+                onChange={(e) => updateIndustrial('energyUnitPriceTry', e.currentTarget.valueAsNumber)}
                 className={inputClass}
               />
             </div>
@@ -276,8 +294,9 @@ export function ParametersView({ config: appliedConfig, onChange }: ParametersVi
               <input
                 type="number"
                 step="100"
-                value={config.industrial.downtimeCostPerHourTry}
-                onChange={(e) => updateIndustrial('downtimeCostPerHourTry', Number(e.target.value))}
+                min={0}
+                value={Number.isNaN(config.industrial.downtimeCostPerHourTry) ? '' : config.industrial.downtimeCostPerHourTry}
+                onChange={(e) => updateIndustrial('downtimeCostPerHourTry', e.currentTarget.valueAsNumber)}
                 className={inputClass}
               />
             </div>
@@ -286,8 +305,9 @@ export function ParametersView({ config: appliedConfig, onChange }: ParametersVi
               <input
                 type="number"
                 step="1"
-                value={config.industrial.baseEnergyKw}
-                onChange={(e) => updateIndustrial('baseEnergyKw', Number(e.target.value))}
+                min={1}
+                value={Number.isNaN(config.industrial.baseEnergyKw) ? '' : config.industrial.baseEnergyKw}
+                onChange={(e) => updateIndustrial('baseEnergyKw', e.currentTarget.valueAsNumber)}
                 className={inputClass}
               />
             </div>
@@ -296,8 +316,10 @@ export function ParametersView({ config: appliedConfig, onChange }: ParametersVi
               <input
                 type="number"
                 step="1"
-                value={config.industrial.targetOeePct}
-                onChange={(e) => updateIndustrial('targetOeePct', Number(e.target.value))}
+                min={1}
+                max={100}
+                value={Number.isNaN(config.industrial.targetOeePct) ? '' : config.industrial.targetOeePct}
+                onChange={(e) => updateIndustrial('targetOeePct', e.currentTarget.valueAsNumber)}
                 className={inputClass}
               />
             </div>
@@ -306,8 +328,9 @@ export function ParametersView({ config: appliedConfig, onChange }: ParametersVi
               <input
                 type="number"
                 step="50"
-                value={config.industrial.nominalBatchOutputKg}
-                onChange={(e) => updateIndustrial('nominalBatchOutputKg', Number(e.target.value))}
+                min={1}
+                value={Number.isNaN(config.industrial.nominalBatchOutputKg) ? '' : config.industrial.nominalBatchOutputKg}
+                onChange={(e) => updateIndustrial('nominalBatchOutputKg', e.currentTarget.valueAsNumber)}
                 className={inputClass}
               />
             </div>

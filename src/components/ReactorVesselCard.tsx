@@ -39,6 +39,14 @@ export function ReactorVesselCard({ latest, config, isRunning }: ReactorVesselCa
         : '#3E7B64';
 
   const interlockTriggered = isCritical && electrical.autoInterlockEnabled;
+  const vesselTypeLabel =
+    chemistry.presetId === 'fermentation'
+      ? 'Biyoreaktör / Fermentör Tankı'
+      : chemistry.presetId === 'neutralization'
+        ? 'Nötralizasyon Reaktör Tankı'
+        : chemistry.presetId === 'esterification'
+          ? 'Sürekli Karıştırmalı Tank (CSTR)'
+          : 'Proses Reaktör Tankı';
 
   return (
     <div className="flex flex-col justify-between rounded-[6px] border border-[#D6D3C9] bg-[#FAF9F5] p-4">
@@ -48,7 +56,7 @@ export function ReactorVesselCard({ latest, config, isRunning }: ReactorVesselCa
             P&amp;ID REAKTÖR ŞEMASI
           </span>
           <h3 className="mt-0.5 text-sm font-semibold text-[#181816]">
-            {chemistry.reactorId} — Sürekli Karıştırmalı Tank
+            {chemistry.reactorId} — {vesselTypeLabel}
           </h3>
         </div>
         <span

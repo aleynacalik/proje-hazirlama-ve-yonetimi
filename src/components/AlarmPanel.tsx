@@ -105,6 +105,7 @@ export function AlarmPanel({
         ) : (
           filtered.map((alarm) => {
             const isCritical = alarm.severity === 'critical';
+            const isDataError = alarm.severity === 'data-error';
             return (
               <div
                 key={alarm.id}
@@ -113,7 +114,9 @@ export function AlarmPanel({
                     ? 'border-[#DFDDD4] border-l-[#9E9B90] opacity-60'
                     : isCritical
                       ? 'border-[#E8AEB4] border-l-[#C82333]'
-                      : 'border-[#E7C68E] border-l-[#B45309]'
+                      : isDataError
+                        ? 'border-[#B6CEDB] border-l-[#1B4965]'
+                        : 'border-[#E7C68E] border-l-[#B45309]'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
@@ -122,10 +125,12 @@ export function AlarmPanel({
                       className={`rounded-[2px] px-1.5 py-0.5 font-mono text-[9.5px] font-semibold ${
                         isCritical
                           ? 'bg-[#FBE6E8] text-[#A81C28]'
-                          : 'bg-[#FDF1DC] text-[#9A5204]'
+                          : isDataError
+                            ? 'bg-[#E5EEF3] text-[#1B4965]'
+                            : 'bg-[#FDF1DC] text-[#9A5204]'
                       }`}
                     >
-                      {alarm.severity === 'data-error' ? 'VERİ HATASI' : isCritical ? 'KRİTİK' : 'UYARI'}
+                      {isDataError ? 'VERİ HATASI' : isCritical ? 'KRİTİK' : 'UYARI'}
                     </span>
                     <span className="text-xs font-semibold text-[#181816]">{alarm.parameter}</span>
                     <span className="font-mono text-[11px] text-[#4A4842]">{alarm.value}</span>

@@ -174,6 +174,7 @@ export default function App() {
           onToggleRun={() => setIsRunning((r) => !r)}
           onReset={handleReset}
           onExportCsv={() => exportReadingsToCsv(readings, config.chemistry.batchCode)}
+          onOpenAlarms={() => setActiveTab('monitor')}
           unackedAlarmCount={unackedAlarmCount}
           lastTimestamp={latest.timeLabel}
           sampleCount={readings.length}

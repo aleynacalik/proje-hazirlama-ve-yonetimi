@@ -105,6 +105,13 @@ export function TelemetryCharts({ readings, config }: TelemetryChartsProps) {
                   y={chemistry.tempCriticalLow}
                   stroke="#C82333"
                   strokeDasharray="3 3"
+                  label={{
+                    value: `MIN ${chemistry.tempCriticalLow}°C`,
+                    position: 'insideBottomRight',
+                    fill: '#A81C28',
+                    fontSize: 9.5,
+                    fontFamily: 'IBM Plex Mono',
+                  }}
                 />
                 <Area
                   type="monotone"
@@ -184,6 +191,13 @@ export function TelemetryCharts({ readings, config }: TelemetryChartsProps) {
                   y={chemistry.phCriticalLow}
                   stroke="#C82333"
                   strokeDasharray="3 3"
+                  label={{
+                    value: `MIN ${chemistry.phCriticalLow}`,
+                    position: 'insideBottomRight',
+                    fill: '#A81C28',
+                    fontSize: 9.5,
+                    fontFamily: 'IBM Plex Mono',
+                  }}
                 />
                 <Area
                   type="monotone"
@@ -235,7 +249,7 @@ export function TelemetryCharts({ readings, config }: TelemetryChartsProps) {
               <YAxis
                 yAxisId="right"
                 orientation="right"
-                domain={[40, 100]}
+                domain={[0, 100]}
                 stroke="#1E5641"
                 tick={{ fill: '#1E5641', fontSize: 10, fontFamily: 'IBM Plex Mono' }}
                 unit="%"

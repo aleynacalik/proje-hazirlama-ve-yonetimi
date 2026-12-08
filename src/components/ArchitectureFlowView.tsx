@@ -189,7 +189,7 @@ export function ArchitectureFlowView({ latest, tracker, config }: ArchitectureFl
             </span>
             <h3 className="text-sm font-semibold text-[#181816]">Alarm Karar Matrisi</h3>
             <p className="text-[11px] text-[#64625A]">
-              Başvuru formundaki Yöntem ve Ekler bölümüne doğrudan eklenebilir karar tablosu
+              Sıcaklık ve pH sınırlarına göre normal, uyarı ve kritik alarm karar kuralları
             </p>
           </div>
 

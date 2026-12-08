@@ -19,7 +19,7 @@ export const CHEMISTRY_PRESETS: ChemistryConfig[] = [
     phCriticalHigh: 6.2,
     baseYieldPct: 96.5,
     literatureNote:
-      'Örnek proses parametreleri. Kimya ekibi seçilen reaksiyonu ve literatür verilerini netleştirdiğinde Parametreler sekmesinden güncellenebilir.',
+      'Alternatif esterleşme proses şablonu (demo varsayımlarıdır; tesis güvenlik sınırı değildir). Parametreler sekmesinden özelleştirilebilir.',
   },
   {
     presetId: 'neutralization',
@@ -38,7 +38,7 @@ export const CHEMISTRY_PRESETS: ChemistryConfig[] = [
     phCriticalHigh: 9.0,
     baseYieldPct: 98.2,
     literatureNote:
-      'Ders demosu için varsayılan nötralizasyon profili. Eşikleri kimya ekibi doğrulayacaktır.',
+      'Alternatif atık su nötralizasyon proses şablonu (demo varsayımlarıdır; tesis güvenlik sınırı değildir). Parametreler sekmesinden özelleştirilebilir.',
   },
   {
     presetId: 'fermentation',
@@ -114,17 +114,20 @@ export const SCENARIO_META: Record<
   critical_runaway: {
     label: 'Kritik Anomali / Arıza',
     shortLabel: 'Kritik Arıza',
-    description: 'Egzotermik taşma ve pH çökmesi; kritik alarmlar, koruma kilidi ve duruş riski.',
+    description: 'Aşırı sıcaklık artışı ve pH düşüşü; kritik alarmlar, koruma göstergesi ve duruş riski.',
     badgeClass: 'bg-[#FBE6E8] text-[#A81C28] border-[#E8AEB4]',
   },
 };
 
 export function isValidAlarmConfig(config: ProcessConfig): boolean {
-  const { chemistry: c, electrical: e, mathModel: m } = config;
-  if (!c || !e || !m) return false;
+  const { chemistry: c, industrial: i, electrical: e, mathModel: m } = config;
+  if (!c || !i || !e || !m) return false;
   return [
     c.tempCriticalLow, c.tempMin, c.tempOptimal, c.tempMax, c.tempCriticalHigh,
     c.phCriticalLow, c.phMin, c.phOptimal, c.phMax, c.phCriticalHigh,
+    c.baseYieldPct,
+    i.energyUnitPriceTry, i.downtimeCostPerHourTry, i.baseEnergyKw,
+    i.targetOeePct, i.nominalBatchOutputKg,
     e.hysteresisTemp, e.hysteresisPh,
     m.alphaTemp, m.alphaPh, m.alphaInteraction,
     m.betaTempKw, m.betaPhKw,
@@ -135,6 +138,10 @@ export function isValidAlarmConfig(config: ProcessConfig): boolean {
     && c.tempOptimal <= c.tempMax && c.tempMin < c.tempMax && c.tempMax < c.tempCriticalHigh
     && 0 <= c.phCriticalLow && c.phCriticalLow < c.phMin && c.phMin <= c.phOptimal
     && c.phOptimal <= c.phMax && c.phMin < c.phMax && c.phMax < c.phCriticalHigh && c.phCriticalHigh <= 14
+    && c.baseYieldPct > 0 && c.baseYieldPct <= 100
+    && i.energyUnitPriceTry >= 0 && i.downtimeCostPerHourTry >= 0
+    && i.baseEnergyKw > 0 && i.nominalBatchOutputKg > 0
+    && i.targetOeePct > 0 && i.targetOeePct <= 100
     && e.hysteresisTemp >= 0 && e.hysteresisTemp * 2 < c.tempMax - c.tempMin
     && e.hysteresisPh >= 0 && e.hysteresisPh * 2 < c.phMax - c.phMin
     && Number.isInteger(e.consecutiveBreachLimit) && e.consecutiveBreachLimit >= 1
